@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Элик и культура Удмуртии</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <p class="logo">Культура Удмуртии</p>
+      <nav aria-label="Основная навигация">
+        <ul class="nav-list">
+          <li><a href="#learn">Узнай</a></li>
+          <li><a href="#quiz">Квиз</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="page-title">
+      <div class="hero-text">
+        <h1 id="page-title">Путешествие с Эликом</h1>
+        <p class="lead">Открой для себя культуру народов Удмуртии вместе с нашим проводником.</p>
+        <a class="btn btn-primary" href="#learn">Начать</a>
+      </div>
+      <div class="hero-elik">
+        <div class="bubble" id="greeting-bubble" role="status">Загрузка…</div>
+        <div class="elik-slot" data-elik-slot="hero"></div>
+      </div>
+    </section>
+
+    <section id="learn" class="container card" aria-labelledby="learn-title">
+      <p class="eyebrow" id="people-name"></p>
+      <h2 id="learn-title">Загрузка…</h2>
+      <p id="element-text"></p>
+    </section>
+
+    <section id="quiz" class="container card" aria-labelledby="quiz-title">
+      <h2 id="quiz-title">Квиз</h2>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Прогресс</span>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="progress" id="progress" role="progressbar"
+             aria-label="Прогресс квиза" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="score">Баллы: <strong id="score">0</strong></p>
+      </div>
+
+      <div class="quiz-layout">
+        <div class="quiz-elik">
+          <div class="bubble" id="quiz-bubble" role="status" aria-live="polite"></div>
+          <div class="elik-slot" data-elik-slot="quiz"></div>
+        </div>
+
+        <div class="quiz-body">
+          <p class="question-count" id="question-count"></p>
+          <h3 id="question-text" tabindex="-1"></h3>
+          <div id="options" class="options" role="group" aria-labelledby="question-text"></div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="hint-btn">Подсказка от Элика</button>
+            <button type="button" class="btn btn-primary" id="next-btn" hidden>Дальше</button>
+            <button type="button" class="btn btn-secondary" id="reset-btn">Начать заново</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Прототип образовательной платформы · ДК «Электрон»</p>
+    </div>
+  </footer>
+
+  <template id="elik-tpl">
+    <svg class="elik" data-mood="neutral" viewBox="0 0 200 240" role="img" aria-label="Элик, дружелюбный подросток в бирюзовой толстовке">
+      <path d="M30 240c0-50 30-78 70-78s70 28 70 78z" fill="#0B7A75"/>
+      <path d="M82 162l18 22 18-22z" fill="#F6E7DC"/>
+      <rect x="86" y="140" width="28" height="26" rx="8" fill="#E9B891"/>
+      <circle cx="100" cy="98" r="48" fill="#F2C6A0"/>
+      <path d="M50 92c-4-40 28-62 56-56 30 4 46 28 44 56-12-22-30-30-52-30-20 0-36 10-48 30z" fill="#B5472A"/>
+      <circle cx="82" cy="102" r="5" fill="#1F2933"/>
+      <circle cx="118" cy="102" r="5" fill="#1F2933"/>
+      <circle cx="72" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+      <circle cx="128" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+      <path class="mouth mouth-neutral" d="M88 124q12 8 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
+      <path class="mouth mouth-happy" d="M84 120q16 22 32 0z" fill="#8A2B16" stroke="#1F2933" stroke-width="3" stroke-linejoin="round"/>
+      <path class="mouth mouth-support" d="M88 126q12-4 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
