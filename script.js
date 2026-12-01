@@ -1,191 +1,218 @@
 "use strict";
 
-const STORAGE_KEY = "elik-udmurtia-v1";
+const KEY = "elik-site-v1";
 const $ = (id) => document.getElementById(id);
+let data, state;
 
-let data = null;
-let state = { index: 0, score: 0, solved: 0, finished: false, wrong: [], answered: false };
+const findPeople = (id) => data.peoples.find((p) => p.id === id);
+const random = (list) => list[Math.floor(Math.random() * list.length)];
+const totalQuestions = () => data.peoples.reduce((sum, p) => sum + p.quiz.length, 0);
+const totalScore = () => data.peoples.reduce((sum, p) => sum + state.solved[p.id].length, 0);
 
-/* ---------- localStorage ---------- */
+/* ---------- Сохранение ---------- */
+function newState() {
+  const s = { current: data.peoples[0].id, pos: {}, solved: {}, wrong: [] };
+  data.peoples.forEach((p) => { s.pos[p.id] = 0; s.solved[p.id] = []; });
+  return s;
+}
+
 function loadState() {
+  state = newState();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && typeof saved.index === "number") state = { ...state, ...saved };
-  } catch (e) { /* повреждённые данные игнорируем */ }
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (!saved || !findPeople(saved.current)) return;
+    state.current = saved.current;
+    state.wrong = Array.isArray(saved.wrong) ? saved.wrong : [];
+    data.peoples.forEach((p) => {
+      if (saved.solved && Array.isArray(saved.solved[p.id])) state.solved[p.id] = saved.solved[p.id];
+      if (saved.pos && Number.isInteger(saved.pos[p.id])) state.pos[p.id] = Math.min(saved.pos[p.id], p.quiz.length);
+    });
+  } catch (e) { /* игнорируем повреждённые данные */ }
 }
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* приватный режим */ }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* приватный режим */ }
 }
 
 /* ---------- Элик ---------- */
 function mountElik() {
-  const tpl = $("elik-tpl");
-  document.querySelectorAll("[data-elik-slot]").forEach((slot) => {
-    slot.appendChild(tpl.content.cloneNode(true));
+  document.querySelectorAll("[data-slot]").forEach((slot) => {
+    slot.appendChild($("elik-tpl").content.cloneNode(true));
   });
 }
 
 function setMood(mood) {
   document.querySelectorAll(".elik").forEach((el) => {
     el.dataset.mood = mood;
-    // перезапуск анимации «радости»
     el.style.animation = "none"; el.getBoundingClientRect(); el.style.animation = "";
   });
 }
 
-const randomOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const say = (text) => { $("quiz-bubble").textContent = text; };
+const say = (text) => { $("bubble").textContent = text; };
 
-/* ---------- Данные ---------- */
-async function loadData() {
-  const res = await fetch("data.json");
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  return res.json();
+/* ---------- Отрисовка ---------- */
+function renderPeoples() {
+  $("greeting").textContent = data.elik.greeting;
+  $("cards").innerHTML = "";
+  data.peoples.forEach((p) => {
+    const card = document.createElement("article");
+    card.className = "people-card";
+    card.innerHTML = `<p class="people-name">${p.name}</p><h3>${p.title}</h3><p>${p.text}</p>`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-primary";
+    btn.textContent = "Пройти квиз: " + p.name;
+    btn.addEventListener("click", () => {
+      selectPeople(p.id);
+      $("quiz").scrollIntoView();
+      $("question").focus();
+    });
+    card.appendChild(btn);
+    $("cards").appendChild(card);
+  });
 }
 
-function renderContent() {
-  $("people-name").textContent = data.people.name;
-  $("learn-title").textContent = data.element.title;
-  $("element-text").textContent = data.element.text;
-  $("greeting-bubble").textContent = data.elik.greeting;
+function renderTabs() {
+  $("tabs").innerHTML = "";
+  data.peoples.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tab";
+    btn.textContent = p.name;
+    btn.setAttribute("aria-pressed", p.id === state.current);
+    btn.addEventListener("click", () => selectPeople(p.id));
+    $("tabs").appendChild(btn);
+  });
 }
 
-/* ---------- Прогресс ---------- */
 function renderProgress() {
-  const total = data.quiz.length;
-  const percent = Math.round((state.solved / total) * 100);
-  $("progress-bar").style.width = percent + "%";
+  const percent = Math.round((totalScore() / totalQuestions()) * 100);
+  $("bar").style.width = percent + "%";
   $("progress").setAttribute("aria-valuenow", percent);
-  $("progress-text").textContent = percent + "%";
-  $("score").textContent = state.score;
+  $("percent").textContent = percent + "%";
+  $("score").textContent = totalScore() + " из " + totalQuestions();
 }
 
-/* ---------- Квиз ---------- */
-function renderQuestion() {
-  const total = data.quiz.length;
+function renderBadges() {
+  $("badge-list").innerHTML = "";
+  data.peoples.forEach((p) => {
+    const done = state.solved[p.id].length === p.quiz.length;
+    const li = document.createElement("li");
+    li.className = "badge" + (done ? " unlocked" : "");
+    li.innerHTML = `<span class="badge-icon" aria-hidden="true">${done ? "★" : "?"}</span>
+      <p><strong>${done ? p.badge : "Значок закрыт"}</strong><br>${done ? "Получен!" : "Пройди квиз «" + p.name + "»"}</p>`;
+    $("badge-list").appendChild(li);
+  });
+}
+
+function renderQuiz() {
+  const p = findPeople(state.current);
+  const pos = state.pos[p.id];
   const box = $("options");
   box.innerHTML = "";
+  renderTabs();
 
-  if (state.finished) {
-    $("question-count").textContent = "Квиз завершён";
-    $("question-text").textContent = "Отличная работа!";
-    const done = document.createElement("p");
-    done.className = "finish";
-    done.textContent = `Твой результат: ${state.score} из ${total} баллов.`;
-    box.appendChild(done);
+  if (pos >= p.quiz.length) {
+    $("count").textContent = "Квиз «" + p.name + "» пройден";
+    $("question").textContent = "Отличная работа!";
+    box.innerHTML = `<p class="finish">Ты ответил на все вопросы про народ: ${p.name.toLowerCase()}.</p>`;
     $("hint-btn").hidden = true;
     $("next-btn").hidden = true;
-    say(data.elik.finished);
+    say(data.elik.done);
     setMood("happy");
     return;
   }
 
-  const q = data.quiz[state.index];
-  $("question-count").textContent = `Вопрос ${state.index + 1} из ${total}`;
-  $("question-text").textContent = q.question;
-  $("hint-btn").hidden = false;
-  $("next-btn").hidden = !state.answered;
-  $("next-btn").textContent = state.index === total - 1 ? "Завершить" : "Дальше";
+  const q = p.quiz[pos];
+  const answered = state.solved[p.id].includes(pos);
+  $("count").textContent = `Вопрос ${pos + 1} из ${p.quiz.length}`;
+  $("question").textContent = q.q;
+  $("hint-btn").hidden = answered;
+  $("next-btn").hidden = !answered;
+  $("next-btn").textContent = pos === p.quiz.length - 1 ? "Завершить" : "Дальше";
 
   q.options.forEach((text, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "option";
     btn.textContent = text;
-    btn.dataset.index = i;
-
-    if (state.answered && i === q.correct) {
-      btn.classList.add("correct");
-      btn.textContent = "✓ " + text;
-    }
-    if (state.wrong.includes(i)) {
-      btn.classList.add("wrong");
-      btn.textContent = "✗ " + text;
-    }
-    if (state.answered || state.wrong.includes(i)) btn.disabled = true;
-
+    if (answered && i === q.correct) { btn.classList.add("correct"); btn.textContent = "✓ " + text; }
+    if (state.wrong.includes(i)) { btn.classList.add("wrong"); btn.textContent = "✗ " + text; }
+    btn.disabled = answered || state.wrong.includes(i);
     btn.addEventListener("click", () => onAnswer(i));
     box.appendChild(btn);
   });
 
-  if (!state.answered && state.wrong.length === 0) {
-    say(data.elik.quizIntro);
-    setMood("neutral");
-  }
+  if (!answered && state.wrong.length === 0) { say(data.elik.quizIntro); setMood("neutral"); }
+  if (answered) { say("Верно! Нажми «Дальше»."); setMood("happy"); }
+}
+
+function renderAll() { renderProgress(); renderQuiz(); renderBadges(); }
+
+/* ---------- Действия ---------- */
+function selectPeople(id) {
+  state.current = id;
+  state.wrong = [];
+  saveState();
+  renderQuiz();
 }
 
 function onAnswer(i) {
-  const q = data.quiz[state.index];
-  if (state.answered) return;
-
+  const p = findPeople(state.current);
+  const pos = state.pos[p.id];
+  const q = p.quiz[pos];
   if (i === q.correct) {
-    state.answered = true;
-    state.score += 1;   // балл только за верный ответ; за ошибки не снимается
-    state.solved += 1;
+    state.solved[p.id].push(pos);   // +1 балл только за верный ответ
     saveState();
-    renderProgress();
-    renderQuestion();
-    say(randomOf(data.elik.correct) + " +1 балл");
+    renderAll();
+    say(random(data.elik.correct) + " +1 балл");
     setMood("happy");
     $("next-btn").focus();
   } else {
-    if (!state.wrong.includes(i)) state.wrong.push(i);
+    if (!state.wrong.includes(i)) state.wrong.push(i);   // балл не снимается
     saveState();
-    renderQuestion();
-    say(randomOf(data.elik.wrong) + " Подсказка: " + q.hint);
+    renderQuiz();
+    say(random(data.elik.wrong) + " Подсказка: " + q.hint);
     setMood("support");
   }
 }
 
 function onHint() {
-  const q = data.quiz[state.index];
-  say("Подсказка: " + q.hint);
-  setMood("neutral");
+  const p = findPeople(state.current);
+  say("Подсказка: " + p.quiz[state.pos[p.id]].hint);
 }
 
 function onNext() {
-  if (state.index >= data.quiz.length - 1) {
-    state.finished = true;
-  } else {
-    state.index += 1;
-  }
-  state.answered = false;
+  state.pos[state.current] += 1;
   state.wrong = [];
   saveState();
-  renderProgress();
-  renderQuestion();
-  $("question-text").focus();
+  renderAll();
+  $("question").focus();
 }
 
 function onReset() {
-  state = { index: 0, score: 0, solved: 0, finished: false, wrong: [], answered: false };
+  state.pos[state.current] = 0;
+  state.solved[state.current] = [];
+  state.wrong = [];
   saveState();
-  renderProgress();
-  renderQuestion();
-  $("question-text").focus();
+  renderAll();
+  $("question").focus();
 }
 
 /* ---------- Запуск ---------- */
 async function init() {
   mountElik();
-  loadState();
   try {
-    data = await loadData();
-  } catch (err) {
-    $("learn-title").textContent = "Не удалось загрузить данные";
-    $("element-text").textContent =
-      "Откройте страницу через локальный сервер (например, Live Server), чтобы файл data.json загрузился.";
-    $("greeting-bubble").textContent = "Ой! Что-то пошло не так.";
+    const res = await fetch("data.json");
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (e) {
+    $("greeting").textContent = "Ой! Данные не загрузились. Открой сайт через Live Server.";
     return;
   }
-  // защита от устаревшего состояния, если вопросов стало меньше
-  if (state.index >= data.quiz.length) state.index = data.quiz.length - 1;
-
-  renderContent();
-  renderProgress();
-  renderQuestion();
-
+  loadState();
+  renderPeoples();
+  renderAll();
   $("hint-btn").addEventListener("click", onHint);
   $("next-btn").addEventListener("click", onNext);
   $("reset-btn").addEventListener("click", onReset);
