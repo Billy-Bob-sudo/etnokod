@@ -49,20 +49,38 @@ h3 { font-size: 1.25rem; }
 
 /* Шапка / подвал */
 .site-header { background: var(--teal); color: var(--white); }
-.header-inner { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; }
+.header-inner {
+  display: flex; flex-wrap: wrap; gap: 8px 24px;
+  align-items: center; justify-content: space-between;
+  padding-top: 12px; padding-bottom: 12px;
+}
 .logo { margin: 0; font-weight: 700; font-size: 1.125rem; }
 .nav-list { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.nav-list a { display: inline-block; color: var(--white); padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+.nav-list a {
+  display: inline-block; color: var(--white); padding: 8px 14px;
+  border-radius: 999px; text-decoration: none; font-weight: 600;
+}
 .nav-list a:hover { background: rgba(255,255,255,.2); }
 .site-header :focus-visible { outline-color: var(--white); }
 
 .site-footer { margin-top: 40px; padding: 24px 0; background: var(--text); color: var(--white); text-align: center; }
 .site-footer p { margin: 0; }
 
-/* Hero */
-.hero { display: grid; gap: 24px; align-items: center; padding-top: 32px; padding-bottom: 24px; }
+/* Hero (flex: на мобильном колонка, на десктопе строка) */
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: stretch;
+  padding-top: 32px;
+  padding-bottom: 24px;
+}
+.hero-text { min-width: 0; }
 .lead { font-size: 1.125rem; }
-.hero-elik, .quiz-elik { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.hero-elik, .quiz-elik {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  min-width: 0;
+}
 .elik-slot { width: 160px; }
 .elik { width: 100%; height: auto; display: block; }
 
@@ -110,10 +128,20 @@ h3 { font-size: 1.25rem; }
 .progress-bar { height: 100%; width: 0; background: var(--teal); transition: width .4s ease; }
 .score { margin: 8px 0 0; }
 
-/* Квиз */
-.quiz-layout { display: grid; gap: 24px; }
+/* Квиз (flex: на мобильном колонка, на десктопе строка) */
+.quiz-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.quiz-body { min-width: 0; }
 .question-count { margin: 0 0 4px; color: var(--terracotta); font-weight: 700; }
-.options { display: grid; gap: 10px; margin: 16px 0; }
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
 .option {
   font: inherit; text-align: left; width: 100%; min-height: 48px; padding: 12px 16px;
   background: var(--white); color: var(--text); border: 2px solid var(--border);
@@ -131,10 +159,20 @@ h3 { font-size: 1.25rem; }
   h1 { font-size: 2.75rem; }
   h2 { font-size: 1.875rem; }
   .container { padding: 0 32px; }
-  .hero { grid-template-columns: 1.2fr 1fr; padding-top: 56px; }
   .card { padding: 32px; }
   .elik-slot { width: 200px; }
-  .quiz-layout { grid-template-columns: 260px 1fr; }
+
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 56px;
+  }
+  .hero-text { flex: 1.2 1 0; }
+  .hero-elik { flex: 1 1 0; }
+
+  .quiz-layout { flex-direction: row; align-items: flex-start; }
+  .quiz-elik { flex: 0 0 260px; }
+  .quiz-body { flex: 1 1 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
