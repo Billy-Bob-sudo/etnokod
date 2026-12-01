@@ -4,9 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Элик и культура Удмуртии</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+  <!-- Ссылка для тех, кто ходит по сайту клавишей Tab -->
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="site-header">
@@ -22,57 +24,125 @@
   </header>
 
   <main id="main">
-    <section class="hero container" aria-labelledby="page-title">
+
+    <!-- Главный экран: Элик приветствует -->
+    <section class="hero container">
       <div class="hero-text">
-        <h1 id="page-title">Путешествие с Эликом</h1>
+        <h1>Путешествие с Эликом</h1>
         <p class="lead">Открой для себя культуру народов Удмуртии вместе с нашим проводником.</p>
         <a class="btn btn-primary" href="#learn">Начать</a>
       </div>
-      <div class="hero-elik">
-        <div class="bubble" id="greeting-bubble" role="status">Загрузка…</div>
-        <div class="elik-slot" data-elik-slot="hero"></div>
+
+      <div class="elik-block">
+        <p class="bubble">Привет! Меня зовут Элик. Я покажу тебе, как живут удмурты. Поехали!</p>
+
+        <!-- SVG Элика (простые фигуры: тело, шея, голова, волосы, глаза, щёки, рот) -->
+        <svg class="elik" viewBox="0 0 200 240" role="img" aria-label="Элик, дружелюбный подросток в бирюзовой толстовке">
+          <path d="M30 240c0-50 30-78 70-78s70 28 70 78z" fill="#0B7A75"/>
+          <path d="M82 162l18 22 18-22z" fill="#F6E7DC"/>
+          <rect x="86" y="140" width="28" height="26" rx="8" fill="#E9B891"/>
+          <circle cx="100" cy="98" r="48" fill="#F2C6A0"/>
+          <path d="M50 92c-4-40 28-62 56-56 30 4 46 28 44 56-12-22-30-30-52-30-20 0-36 10-48 30z" fill="#B5472A"/>
+          <circle cx="82" cy="102" r="5" fill="#1F2933"/>
+          <circle cx="118" cy="102" r="5" fill="#1F2933"/>
+          <circle cx="72" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+          <circle cx="128" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+          <path d="M84 120q16 22 32 0z" fill="#8A2B16" stroke="#1F2933" stroke-width="3" stroke-linejoin="round"/>
+        </svg>
       </div>
     </section>
 
-    <section id="learn" class="container card" aria-labelledby="learn-title">
-      <p class="eyebrow" id="people-name"></p>
-      <h2 id="learn-title">Загрузка…</h2>
-      <p id="element-text"></p>
+    <!-- Короткий рассказ -->
+    <section id="learn" class="container card">
+      <p class="eyebrow">Удмурты</p>
+      <h2>Пельнянь: «хлебное ухо»</h2>
+      <p>
+        Удмурты издавна любят пельнянь. Название состоит из двух слов: «пель» значит «ухо»,
+        а «нянь» значит «хлеб». Получается «хлебное ухо»: так и выглядят маленькие пельмени
+        с начинкой из мяса. Это блюдо готовили для семьи и гостей, особенно зимой.
+      </p>
     </section>
 
-    <section id="quiz" class="container card" aria-labelledby="quiz-title">
-      <h2 id="quiz-title">Квиз</h2>
+    <!-- КВИЗ.
+         Это форма, чтобы кнопка «Начать заново» (type="reset") сбрасывала выбор.
+         ВАЖНО: все input стоят ПЕРВЫМИ внутри формы. CSS находит их
+         через «~» (все следующие соседи), поэтому порядок менять нельзя. -->
+    <form id="quiz" class="container card quiz">
 
+      <!-- Скрытые переключатели (но их можно выбирать с клавиатуры) -->
+      <input class="hidden-input" type="checkbox" id="hint">
+      <input class="hidden-input" type="radio" name="answer" id="ans-1" aria-describedby="question">
+      <input class="hidden-input" type="radio" name="answer" id="ans-2" aria-describedby="question"> <!-- верный -->
+      <input class="hidden-input" type="radio" name="answer" id="ans-3" aria-describedby="question">
+
+      <h2>Квиз</h2>
+
+      <!-- Прогресс: полоска + текст. Какой текст виден, решает CSS -->
       <div class="progress-wrap">
         <div class="progress-label">
           <span>Прогресс</span>
-          <span id="progress-text">0%</span>
+          <span>
+            <span class="percent-0">0%</span>
+            <span class="percent-100">100%</span>
+          </span>
         </div>
-        <div class="progress" id="progress" role="progressbar"
-             aria-label="Прогресс квиза" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="progress-bar" id="progress-bar"></div>
+        <div class="progress" aria-hidden="true">
+          <div class="progress-bar"></div>
         </div>
-        <p class="score">Баллы: <strong id="score">0</strong></p>
+        <p class="score">
+          Баллы:
+          <strong class="score-0">0 из 1</strong>
+          <strong class="score-1">1 из 1</strong>
+        </p>
       </div>
 
       <div class="quiz-layout">
-        <div class="quiz-elik">
-          <div class="bubble" id="quiz-bubble" role="status" aria-live="polite"></div>
-          <div class="elik-slot" data-elik-slot="quiz"></div>
+
+        <!-- Элик в квизе: облачко + персонаж -->
+        <div class="elik-block">
+          <div class="bubble" aria-live="polite">
+            <p class="say-default">Выбери ответ. Если сомневаешься, нажми «Подсказка».</p>
+            <p class="say-hint">Подсказка: в тексте сказано, что название переводится как «хлебное ухо».</p>
+            <p class="say-right">Ура! Верно! Ты получаешь +1 балл!</p>
+            <p class="say-wrong">Ничего страшного, попробуй ещё раз! Подсказка: «пель» — это ухо, а «нянь» — совсем другое слово.</p>
+          </div>
+
+          <svg class="elik elik-quiz" viewBox="0 0 200 240" role="img" aria-label="Элик, дружелюбный подросток в бирюзовой толстовке">
+            <path d="M30 240c0-50 30-78 70-78s70 28 70 78z" fill="#0B7A75"/>
+            <path d="M82 162l18 22 18-22z" fill="#F6E7DC"/>
+            <rect x="86" y="140" width="28" height="26" rx="8" fill="#E9B891"/>
+            <circle cx="100" cy="98" r="48" fill="#F2C6A0"/>
+            <path d="M50 92c-4-40 28-62 56-56 30 4 46 28 44 56-12-22-30-30-52-30-20 0-36 10-48 30z" fill="#B5472A"/>
+            <circle cx="82" cy="102" r="5" fill="#1F2933"/>
+            <circle cx="118" cy="102" r="5" fill="#1F2933"/>
+            <circle cx="72" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+            <circle cx="128" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
+            <!-- три рта: спокойный, радостный, подбадривающий -->
+            <path class="mouth-neutral" d="M88 124q12 8 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
+            <path class="mouth-happy" d="M84 120q16 22 32 0z" fill="#8A2B16" stroke="#1F2933" stroke-width="3" stroke-linejoin="round"/>
+            <path class="mouth-support" d="M88 126q12-4 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
+          </svg>
         </div>
 
+        <!-- Вопрос и варианты -->
         <div class="quiz-body">
-          <p class="question-count" id="question-count"></p>
-          <h3 id="question-text" tabindex="-1"></h3>
-          <div id="options" class="options" role="group" aria-labelledby="question-text"></div>
+          <h3 id="question">Что означает слово «нянь» в названии «пельнянь»?</h3>
+
+          <div class="options">
+            <label class="option" for="ans-1">Ухо</label>
+            <label class="option" for="ans-2">Хлеб</label>
+            <label class="option" for="ans-3">Мясо</label>
+          </div>
+
           <div class="actions">
-            <button type="button" class="btn btn-secondary" id="hint-btn">Подсказка от Элика</button>
-            <button type="button" class="btn btn-primary" id="next-btn" hidden>Дальше</button>
-            <button type="button" class="btn btn-secondary" id="reset-btn">Начать заново</button>
+            <label class="btn btn-secondary" for="hint">Подсказка от Элика</label>
+            <button class="btn btn-primary" type="reset">Начать заново</button>
           </div>
         </div>
+
       </div>
-    </section>
+    </form>
+
   </main>
 
   <footer class="site-footer">
@@ -81,23 +151,5 @@
     </div>
   </footer>
 
-  <template id="elik-tpl">
-    <svg class="elik" data-mood="neutral" viewBox="0 0 200 240" role="img" aria-label="Элик, дружелюбный подросток в бирюзовой толстовке">
-      <path d="M30 240c0-50 30-78 70-78s70 28 70 78z" fill="#0B7A75"/>
-      <path d="M82 162l18 22 18-22z" fill="#F6E7DC"/>
-      <rect x="86" y="140" width="28" height="26" rx="8" fill="#E9B891"/>
-      <circle cx="100" cy="98" r="48" fill="#F2C6A0"/>
-      <path d="M50 92c-4-40 28-62 56-56 30 4 46 28 44 56-12-22-30-30-52-30-20 0-36 10-48 30z" fill="#B5472A"/>
-      <circle cx="82" cy="102" r="5" fill="#1F2933"/>
-      <circle cx="118" cy="102" r="5" fill="#1F2933"/>
-      <circle cx="72" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
-      <circle cx="128" cy="116" r="7" fill="#E88F6F" opacity=".5"/>
-      <path class="mouth mouth-neutral" d="M88 124q12 8 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
-      <path class="mouth mouth-happy" d="M84 120q16 22 32 0z" fill="#8A2B16" stroke="#1F2933" stroke-width="3" stroke-linejoin="round"/>
-      <path class="mouth mouth-support" d="M88 126q12-4 24 0" fill="none" stroke="#1F2933" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-  </template>
-
-  <script src="script.js"></script>
 </body>
 </html>

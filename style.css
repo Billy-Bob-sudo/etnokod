@@ -1,280 +1,186 @@
+/* ========== 1. Цвета и общие настройки ========== */
 :root {
-  --teal: #0B6B66;        /* белый текст на нём: ~6.3:1 */
+  --teal: #0B6B66;            /* бирюзовый (белый текст на нём: ~6.3:1) */
   --teal-light: #DDF1EF;
-  --terracotta: #A63D22;  /* белый текст на нём: ~6.5:1 */
+  --terracotta: #A63D22;      /* терракотовый (белый текст на нём: ~6.5:1) */
   --terracotta-light: #FBE9E1;
-  --text: #1F2933;        /* на белом: ~14:1 */
+  --text: #1F2933;            /* тёмный текст (на белом: ~14:1) */
   --bg: #FFF9F4;
   --white: #FFFFFF;
   --border: #C9D3D2;
-  --ok: #0B6B66;
-  --radius: 16px;
-  --focus: #1A4FD6;
+  --focus: #1A4FD6;           /* синяя рамка фокуса */
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-  font-size: 1rem;           /* 16px */
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;            /* 16px — минимум для доступности */
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
-  overflow-x: hidden;
 }
 
-.container { 
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px;  
-}
-
-h1, h2, h3 { line-height: 1.25; margin: 0 0 .5em; }
+h1, h2, h3 { margin: 0 0 .5em; line-height: 1.25; }
 h1 { font-size: 2rem; color: var(--teal); }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
 
-/* Фокус */
-:focus-visible {
+.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+/* ========== 2. Видимый фокус (клавиша Tab) ========== */
+a:focus-visible,
+button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 
+/* Ссылка «Перейти к содержимому»: спрятана, появляется при Tab */
 .skip-link {
-  position: absolute; left: 8px; top: -60px;
-  background: var(--white); color: var(--text);
-  padding: 10px 14px; border-radius: 8px; z-index: 10;
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  padding: 10px 14px;
+  background: var(--white);
+  border-radius: 8px;
 }
 .skip-link:focus { top: 8px; }
 
-/* Шапка / подвал */
-.site-header { 
-  background: var(--teal);
-  color: var(--white); }
+/* ========== 3. Шапка и подвал ========== */
+.site-header { background: var(--teal); color: var(--white); }
 
 .header-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
   align-items: center;
   justify-content: space-between;
+  gap: 8px 24px;
   padding-top: 12px;
   padding-bottom: 12px;
 }
 
-.logo { margin: 0; 
-  font-weight: 700; 
-  font-size: 1.125rem; 
-}
+.logo { margin: 0; font-weight: bold; font-size: 1.125rem; }
 
-.nav-list { 
-  display: flex; 
-  gap: 8px; 
-  list-style: none; 
-  margin: 0; 
-  padding: 0; 
-}
+.nav-list { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
 
 .nav-list a {
-  display: inline-block; 
-  color: var(--white); 
+  display: inline-block;
   padding: 8px 14px;
-  border-radius: 999px; 
-  text-decoration: none; 
-  font-weight: 600;
+  border-radius: 999px;
+  color: var(--white);
+  font-weight: bold;
+  text-decoration: none;
 }
+.nav-list a:hover { background: rgba(255, 255, 255, 0.2); }
+.site-header a:focus-visible { outline-color: var(--white); }  /* на бирюзовом фоне рамка белая */
 
-.nav-list a:hover { 
-  background: rgba(255,255,255,.2); 
+.site-footer {
+  margin-top: 40px;
+  padding: 24px 0;
+  background: var(--text);
+  color: var(--white);
+  text-align: center;
 }
-
-.site-header :focus-visible { 
-  outline-color: var(--white); 
-}
-
-.site-footer { 
-  margin-top: 40px; 
-  padding: 24px 0; 
-  background: var(--text); 
-  color: var(--white); 
-  text-align: center; 
-}
-
 .site-footer p { margin: 0; }
 
-/* Hero (flex: на мобильном колонка, на десктопе строка) */
+/* ========== 4. Главный экран ========== */
+/* На телефоне блоки идут друг под другом (column) */
 .hero {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  align-items: stretch;
   padding-top: 32px;
   padding-bottom: 24px;
 }
+.lead { font-size: 1.125rem; }
 
-
-.hero-text { 
-  min-width: 0;
+/* ========== 5. Элик и облачко ========== */
+.elik-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
-.lead { 
-  font-size: 1.125rem; 
+.elik { width: 160px; height: auto; }
 
-}
-.hero-elik, .quiz-elik {
-  display: flex; 
-  flex-direction: column; 
-  align-items: center; 
-  gap: 12px;
-  min-width: 0;
-}
-
-.elik-slot { 
-  width: 160px; 
-}
-
-.elik { width: 100%; 
-  height: auto; 
-  display: block; 
-}
-
-/* Облачко */
 .bubble {
-  position: relative; 
-  max-width: 360px; 
+  position: relative;
   width: 100%;
-  background: var(--white); 
+  max-width: 360px;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--white);
   border: 2px solid var(--teal);
-  border-radius: var(--radius); 
-  padding: 12px 16px; 
-  font-weight: 500;
+  border-radius: 16px;
 }
+.bubble p { margin: 0; }
 
+/* Хвостик облачка: повёрнутый квадрат */
 .bubble::after {
   content: "";
-  position: absolute; 
-  left: 50%; 
-  bottom: -12px; 
-  width: 20px; 
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 20px;
   height: 20px;
-  background: var(--white); 
-  border-right: 2px solid var(--teal); 
+  background: var(--white);
+  border-right: 2px solid var(--teal);
   border-bottom: 2px solid var(--teal);
   transform: translateX(-50%) rotate(45deg);
 }
 
-.bubble:empty { display: none; }
-
-/* Настроение Элика */
-.elik .mouth { display: none; }
-.elik[data-mood="neutral"] .mouth-neutral,
-.elik[data-mood="happy"] .mouth-happy,
-.elik[data-mood="support"] .mouth-support { display: inline; }
-.elik[data-mood="happy"] { animation: hop .5s ease-out 1; }
-@keyframes hop { 40% { transform: translateY(-12px); } }
-
-/* Карточки */
-.card { background: var(--white); 
-  border: 1px solid var(--border); 
-  border-radius: var(--radius); 
-  padding: 20px 16px; 
-  margin-top: 24px; 
+/* ========== 6. Карточки и кнопки ========== */
+.card {
+  margin-top: 24px;
+  padding: 20px 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
 }
 
-.eyebrow { margin: 0 0 4px; 
-  color: var(--terracotta); 
-  font-weight: 700; 
-  text-transform: uppercase; 
-  letter-spacing: .04em; 
-  font-size: .875rem; 
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--terracotta);
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 0.875rem;
 }
 
-/* Кнопки */
 .btn {
-  font: inherit; 
-  font-weight: 700; 
-  min-height: 44px; 
-  padding: 10px 20px;
-  border-radius: 999px; 
-  border: 2px solid transparent; 
-  cursor: pointer;
-  text-decoration: none; 
-  display: inline-flex; 
-  align-items: center; 
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-primary { background: var(--teal); color: var(--white); }
+.btn-primary:hover { background: #09524E; }
+.btn-secondary { background: var(--white); color: var(--terracotta); border-color: var(--terracotta); }
+.btn-secondary:hover { background: var(--terracotta-light); }
+
+/* ========== 7. Квиз: раскладка ========== */
+.quiz { position: relative; }   /* нужно, чтобы скрытые input не «улетали» за экран */
+
+/* Скрытые input: не видны, но доступны с клавиатуры (display:none для этого не годится!) */
+.hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
-.btn-primary { background: var(--teal); 
-  color: var(--white); 
-}
-
-.btn-primary:hover { 
-  background: #09524E; 
-}
-
-.btn-secondary { 
-  background: var(--white); 
-  color: var(--terracotta); 
-  border-color: var(--terracotta);
-}
-.btn-secondary:hover { 
-  background: var(--terracotta-light); 
-}
-
-.btn[hidden] { 
-  display: none;
-}
-
-/* Прогресс */
-.progress-wrap { 
-  margin-bottom: 20px; 
-}
-
-.progress-label { 
-  display: flex; 
-  justify-content: space-between; 
-  font-weight: 600; 
-}
-
-.progress { 
-  height: 16px; 
-  background: var(--teal-light); 
-  border-radius: 999px; 
-  overflow: hidden; 
-  border: 1px solid var(--teal);
-}
-
-.progress-bar { 
-  height: 100%; 
-  width: 0; 
-  background: var(--teal); 
-  transition: width .4s ease;
-}
-
-.score { 
-  margin: 8px 0 0; 
-}
-
-/* Квиз (flex: на мобильном колонка, на десктопе строка) */
 .quiz-layout {
   display: flex;
   flex-direction: column;
   gap: 24px;
-}
-
-.quiz-body { 
-  min-width: 0; 
-}
-
-.question-count { 
-  margin: 0 0 4px; 
-  color: var(--terracotta); 
-  font-weight: 700; 
 }
 
 .options {
@@ -285,95 +191,156 @@ h3 { font-size: 1.25rem; }
 }
 
 .option {
-  font: inherit; text-align: left; width: 100%; min-height: 48px; padding: 12px 16px;
-  background: var(--white); color: var(--text); border: 2px solid var(--border);
-  border-radius: 12px; cursor: pointer;
+  display: block;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
 }
+.option:hover { border-color: var(--teal); background: var(--teal-light); }
 
-.option:hover:not(:disabled) { 
-  border-color: var(--teal); 
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ========== 8. Прогресс-бар ========== */
+.progress-label { display: flex; justify-content: space-between; font-weight: bold; }
+
+.progress {
+  height: 16px;
   background: var(--teal-light);
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  overflow: hidden;
 }
 
-.option.correct { 
-  border-color: var(--ok); 
-  background: var(--teal-light); 
-  font-weight: 700; 
+.progress-bar {
+  width: 0;                         /* сначала полоска пустая */
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.4s;
 }
 
-.option.wrong { 
-  border-color: var(--terracotta); 
-  background: var(--terracotta-light); 
+.score { margin: 8px 0 0; }
+
+/* ========== 9. «Логика» квиза на CSS ==========
+   Как это работает:
+   1. Сначала прячем все «реакции» (то, что должно появиться позже).
+   2. Правило вида  #ans-2:checked ~ .quiz-layout .say-right  читается так:
+      «Если радио-кнопка ans-2 выбрана, найди дальше по странице
+       .quiz-layout, а внутри него .say-right — и покажи».
+   ans-2 — верный ответ, ans-1 и ans-3 — неверные. */
+
+/* --- Шаг 1: что скрыто в начале --- */
+.say-hint,
+.say-right,
+.say-wrong,
+.percent-100,
+.score-1,
+.mouth-happy,
+.mouth-support {
+  display: none;
 }
 
-.option:disabled { 
-  cursor: default; 
-  color: var(--text); 
+/* --- Шаг 2: нажата «Подсказка» --- */
+#hint:checked ~ .quiz-layout .say-default { display: none; }
+#hint:checked ~ .quiz-layout .say-hint    { display: block; }
+
+/* --- Шаг 3: выбран ЛЮБОЙ ответ — прячем стартовый текст и подсказку --- */
+#ans-1:checked ~ .quiz-layout .say-default,
+#ans-2:checked ~ .quiz-layout .say-default,
+#ans-3:checked ~ .quiz-layout .say-default,
+#ans-1:checked ~ .quiz-layout .say-hint,
+#ans-2:checked ~ .quiz-layout .say-hint,
+#ans-3:checked ~ .quiz-layout .say-hint {
+  display: none;
 }
 
-.actions { 
-  display: flex; 
-  flex-wrap: wrap; 
-  gap: 10px; 
+/* --- Шаг 4: НЕВЕРНЫЙ ответ — Элик подбадривает, балл не снимается --- */
+#ans-1:checked ~ .quiz-layout .say-wrong,
+#ans-3:checked ~ .quiz-layout .say-wrong {
+  display: block;
 }
 
-.finish { 
-  background: var(--teal-light); 
-  border-radius: 12px; 
-  padding: 16px; 
-  font-weight: 600; 
+#ans-1:checked ~ .quiz-layout .mouth-neutral,
+#ans-3:checked ~ .quiz-layout .mouth-neutral {
+  display: none;
+}
+#ans-1:checked ~ .quiz-layout .mouth-support,
+#ans-3:checked ~ .quiz-layout .mouth-support {
+  display: inline;
 }
 
-/* Планшет и десктоп */
+#ans-1:checked ~ .quiz-layout label[for="ans-1"],
+#ans-3:checked ~ .quiz-layout label[for="ans-3"] {
+  background: var(--terracotta-light);
+  border-color: var(--terracotta);
+}
+#ans-1:checked ~ .quiz-layout label[for="ans-1"]::after,
+#ans-3:checked ~ .quiz-layout label[for="ans-3"]::after {
+  content: " ✗ Попробуй ещё раз";     /* не только цвет, но и текст — это важно для доступности */
+  font-weight: bold;
+}
+
+/* --- Шаг 5: ВЕРНЫЙ ответ — Элик радуется, +1 балл, прогресс 100% --- */
+#ans-2:checked ~ .quiz-layout .say-right { display: block; }
+
+#ans-2:checked ~ .quiz-layout .mouth-neutral { display: none; }
+#ans-2:checked ~ .quiz-layout .mouth-happy   { display: inline; }
+
+#ans-2:checked ~ .quiz-layout label[for="ans-2"] {
+  background: var(--teal-light);
+  border-color: var(--teal);
+  font-weight: bold;
+}
+#ans-2:checked ~ .quiz-layout label[for="ans-2"]::after {
+  content: " ✓ Верно!";
+}
+
+#ans-2:checked ~ .progress-wrap .progress-bar { width: 100%; }
+#ans-2:checked ~ .progress-wrap .percent-0    { display: none; }
+#ans-2:checked ~ .progress-wrap .percent-100  { display: inline; }
+#ans-2:checked ~ .progress-wrap .score-0      { display: none; }
+#ans-2:checked ~ .progress-wrap .score-1      { display: inline; }
+
+/* Лёгкий «прыжок» Элика — единственная анимация */
+#ans-2:checked ~ .quiz-layout .elik-quiz { animation: hop 0.5s; }
+@keyframes hop {
+  40% { transform: translateY(-12px); }
+}
+
+/* --- Шаг 6: фокус с клавиатуры. Input скрыт, поэтому рамку рисуем на его label --- */
+#ans-1:focus-visible ~ .quiz-layout label[for="ans-1"],
+#ans-2:focus-visible ~ .quiz-layout label[for="ans-2"],
+#ans-3:focus-visible ~ .quiz-layout label[for="ans-3"],
+#hint:focus-visible  ~ .quiz-layout label[for="hint"] {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ========== 10. Десктоп (от 768px) ========== */
 @media (min-width: 768px) {
-  h1 { 
-    font-size: 2.75rem; 
-  }
+  h1 { font-size: 2.75rem; }
+  h2 { font-size: 1.875rem; }
 
-  h2 { 
-    font-size: 1.875rem; 
-  }
+  .container { padding: 0 32px; }
+  .card { padding: 32px; }
+  .elik { width: 200px; }
 
-  .container { 
-    padding: 0 32px; 
-  }
-
-  .card { 
-    padding: 32px; 
-  }
-
-  .elik-slot { 
-    width: 200px; 
-  }
-
+  /* Теперь блоки идут в строку (row) */
   .hero {
     flex-direction: row;
     align-items: center;
     padding-top: 56px;
   }
+  .hero-text, .hero .elik-block { flex: 1; }
 
-  .hero-text { 
-    flex: 1.2 1 0; 
-  }
-  
-  .hero-elik { 
-    flex: 1 1 0; 
-  }
-
-  .quiz-layout { 
-    flex-direction: row; 
-    align-items: flex-start; 
-  }
-
-  .quiz-elik { 
-    flex: 0 0 260px; 
-  }
-
-  .quiz-body { 
-    flex: 1 1 0; 
-  }
+  .quiz-layout { flex-direction: row; align-items: flex-start; }
+  .quiz-layout .elik-block { flex: 0 0 260px; }
+  .quiz-body { flex: 1; }
 }
 
+/* Если у человека в системе отключена анимация — не анимируем */
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  * { animation: none !important; transition: none !important; }
 }
